@@ -1,0 +1,126 @@
+const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // ~1.5 MB gambar + overhead JSON
+
+function jsonResponse(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+function checkAuth(request) {
+  const expected = process.env.APP_PASSCODE;
+  if (!expected) {
+    return { ok: false, status: 500, message: "APP_PASSCODE belum diatur di environment variable Netlify." };
+  }
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token || token !== expected) {
+    return { ok: false, status: 401, message: "Passcode tidak valid atau belum login." };
+  }
+  return { ok: true };
+}
+
+export default async (request) => {
+  const auth = checkAuth(request);
+  if (!auth.ok) {
+    return jsonResponse(auth.status, { error: auth.message });
+  }
+
+  if (request.method === "GET") {
+    const enabled = Boolean(process.env.ANTHROPIC_API_KEY && process.env.CLAUDE_MODEL);
+    return jsonResponse(200, { enabled });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse(405, { error: "Metode HTTP tidak didukung." });
+  }
+
+  const apiKey = process.env.ANTHROPIC_API_KEY;
+  const model = process.env.CLAUDE_MODEL;
+  if (!apiKey || !model) {
+    return jsonResponse(500, { error: "Fitur pembaca screenshot tidak aktif (ANTHROPIC_API_KEY / CLAUDE_MODEL belum diatur)." });
+  }
+
+  try {
+    const rawText = await request.text();
+    if (new Blob([rawText]).size > MAX_PAYLOAD_BYTES) {
+      return jsonResponse(413, { error: "Total ukuran gambar terlalu besar. Kompres hingga maks ±1,5 MB." });
+    }
+
+    const body = JSON.parse(rawText);
+    const images = Array.isArray(body.images) ? body.images : [];
+    const changeDate = body.changeDate || "";
+
+    if (images.length === 0) {
+      return jsonResponse(400, { error: "Tidak ada gambar yang dikirim." });
+    }
+
+    const content = [
+      {
+        type: "text",
+        text: `Baca screenshot performa Shopee Ads berikut. Tanggal perubahan acuan: "${changeDate || "tidak ditentukan"}".
+Setiap gambar mewakili periode (label dikirim di bawahnya).
+Kembalikan HANYA JSON valid tanpa markdown dengan format:
+{
+  "periods": [
+    {
+      "key": "before|transition|learning|after",
+      "startDate": "YYYY-MM-DD atau null",
+      "endDate": "YYYY-MM-DD atau null",
+      "biaya": number,
+      "dilihat": number,
+      "klik": number,
+      "terjual": number,
+      "penjualan": number,
+      "roas": number,
+      "isEstimate": boolean
+    }
+  ]
+}
+Catatan:
+- Jika hanya ada hari dan bulan pada gambar, tebak tahun dari tanggal perubahan terdekat.
+- Angka berakhiran "k" (mis. 5.9k = 5900) berarti perkiraan, set "isEstimate": true.`
+      }
+    ];
+
+    for (const img of images) {
+      if (!img.base64 || !img.mediaType) continue;
+      content.push({ type: "text", text: `Periode: ${img.key}` });
+      content.push({
+        type: "image",
+        source: {
+          type: "base64",
+          media_type: img.mediaType,
+          data: img.base64
+        }
+      });
+    }
+
+    const apiRes = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        model,
+        max_tokens: 1024,
+        messages: [{ role: "user", content }]
+      })
+    });
+
+    if (!apiRes.ok) {
+      const errText = await apiRes.text();
+      return jsonResponse(500, { error: "Gagal memproses screenshot di API Anthropic.", detail: errText });
+    }
+
+    const apiData = await apiRes.json();
+    const textBlock = (apiData.content || []).find((c) => c.type === "text")?.text || "{}";
+    const cleaned = textBlock.replace(/```json|```/g, "").trim();
+    const parsed = JSON.parse(cleaned);
+    return jsonResponse(200, { ok: true, data: parsed });
+  } catch (err) {
+    return jsonResponse(500, { error: "Gagal membaca hasil screenshot.", detail: err.message });
+  }
+};
