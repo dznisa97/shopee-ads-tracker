@@ -1,208 +1,70 @@
-<!DOCTYPE html>
-<html lang="id" data-theme="light">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Tools Tracking & Diagnosa Iklan Shopee</title>
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <!-- Layar Login Passcode -->
-  <div id="loginOverlay" class="overlay hidden">
-    <div class="modal-card login-card">
-      <h1>Masuk ke Tracking Iklan</h1>
-      <p class="muted">Masukkan passcode untuk mengaktifkan sinkronisasi cloud & fitur server. Anda tetap bisa lanjut mode lokal.</p>
-      <div class="form-group">
-        <label for="passcodeInput">Passcode</label>
-        <input id="passcodeInput" type="password" placeholder="Masukkan passcode..." autocomplete="current-password" />
+<section id="authView" class="auth-shell">
+  <div class="auth-hero">
+    <span class="brand-badge">SHOPEE ADS TRACKER</span>
+    <h1 class="hero-title">Tracking &amp; Diagnosa Iklan per Toko</h1>
+    <p class="hero-subtitle">
+      Pantau perubahan setting, fase transisi, learning, dan evaluasi performa iklan setiap toko dalam satu ruang kerja terpisah.
+    </p>
+    <div class="feature-grid">
+      <div class="feature-box accent-green">
+        <h4>Data Terisolasi</h4>
+        <p>1 akun untuk 1 toko. Riwayat dan metrik tidak tercampur.</p>
       </div>
-      <p id="loginError" class="text-danger small"></p>
-      <div class="btn-row">
-        <button id="loginSubmitBtn" class="btn btn-primary" type="button">Masuk</button>
-        <button id="loginLocalBtn" class="btn btn-secondary" type="button">Lanjut Mode Lokal</button>
+      <div class="feature-box accent-pink">
+        <h4>4 Periode Iklan</h4>
+        <p>Before, Transisi, Learning, dan After dalam satu layar.</p>
+      </div>
+      <div class="feature-box">
+        <h4>Store Health Check</h4>
+        <p>Cek kesiapan performa toko sebelum naikkan budget.</p>
+      </div>
+      <div class="feature-box">
+        <h4>Cloud Sync</h4>
+        <p>Buka dari browser atau perangkat mana saja dengan akun toko.</p>
       </div>
     </div>
   </div>
 
-  <!-- Header Utama -->
-  <header class="app-header">
-    <div class="header-inner">
-      <div class="brand">
-        <div class="brand-mark">AD</div>
-        <div>
-          <h1 class="brand-title">Tracking & Diagnosa Iklan</h1>
-          <p class="brand-sub">Shopee Ads • Before / Transisi / Learning / After</p>
-        </div>
-      </div>
-      <div class="header-status">
-        <span id="localStatus" class="status-pill">Memuat...</span>
-        <span id="cloudStatus" class="status-pill status-muted">Mode lokal</span>
-        <button id="themeToggleBtn" class="btn btn-icon" type="button" title="Ubah mode gelap/terang">☾</button>
-      </div>
+  <div class="auth-card">
+    <span class="brand-badge">PORTAL TOKO</span>
+    <h2 style="margin: 12px 0 4px;">Masuk ke Dashboard</h2>
+    <p style="margin: 0; font-size: 13.5px; color: var(--cocoa-soft);">
+      Gunakan username toko atau daftarkan toko baru.
+    </p>
+
+    <div class="auth-tabs">
+      <button type="button" id="tabLogin" class="auth-tab active">Login Toko</button>
+      <button type="button" id="tabRegister" class="auth-tab">Daftar Toko</button>
     </div>
-    <nav class="tabs-bar" aria-label="Navigasi utama">
-      <button class="tab-btn active" data-tab="today" type="button">Hari Ini</button>
-      <button class="tab-btn" data-tab="performance" type="button">Perubahan & Performa</button>
-      <button class="tab-btn" data-tab="health" type="button">Store Health Check</button>
-      <button class="tab-btn" data-tab="diagnosis" type="button">Diagnosa</button>
-      <button class="tab-btn" data-tab="history" type="button">Riwayat</button>
-      <button class="tab-btn" data-tab="settings" type="button">Pengaturan & Cadangan</button>
-    </nav>
-  </header>
 
-  <main class="container">
-    <div id="bannerAlert" class="alert-banner hidden" role="status"></div>
+    <form id="loginForm">
+      <div class="field">
+        <label for="loginUsername">Username Toko</label>
+        <input id="loginUsername" type="text" placeholder="contoh: tokoku.id" required />
+      </div>
+      <div class="field">
+        <label for="loginPassword">Password Toko</label>
+        <input id="loginPassword" type="password" placeholder="Masukkan password..." required />
+      </div>
+      <button type="submit" class="btn-primary">Masuk ke Dashboard Toko →</button>
+    </form>
 
-    <!-- TAB: Hari Ini -->
-    <section id="tab-today" class="tab-panel active">
-      <div class="section-head">
-        <div>
-          <h2>Hari Ini</h2>
-          <p class="muted" id="todayDateLabel"></p>
-        </div>
-        <button id="quickAddProductBtn" class="btn btn-primary" type="button">+ Tambah Perubahan</button>
+    <form id="registerForm" class="hidden">
+      <div class="field">
+        <label for="regStoreName">Nama Toko</label>
+        <input id="regStoreName" type="text" placeholder="contoh: Bakpia Joeara Official" required />
       </div>
-      <div id="todayCards" class="cards-grid"></div>
-    </section>
+      <div class="field">
+        <label for="regUsername">Username Login Toko</label>
+        <input id="regUsername" type="text" placeholder="tanpa spasi, min. 3 karakter" required />
+      </div>
+      <div class="field">
+        <label for="regPassword">Buat Password Toko</label>
+        <input id="regPassword" type="password" placeholder="minimal 6 karakter" required />
+      </div>
+      <button type="submit" class="btn-primary">Daftarkan Toko &amp; Masuk →</button>
+    </form>
 
-    <!-- TAB: Perubahan & Performa -->
-    <section id="tab-performance" class="tab-panel">
-      <div class="section-head">
-        <h2>Daftar Produk & Perubahan Setting</h2>
-        <button id="addProductBtn" class="btn btn-primary" type="button">+ Tambah Baris</button>
-      </div>
-      <div class="card table-wrap">
-        <table class="data-table" id="productsTable">
-          <thead>
-            <tr>
-              <th>Produk (Unik)</th>
-              <th>Tgl Perubahan</th>
-              <th>ROAS Lama</th>
-              <th>ROAS Baru</th>
-              <th>Akselerasi</th>
-              <th>Modal Harian Before</th>
-              <th>Modal Harian After</th>
-              <th>Aksi</th>
-            </tr>
-          </thead>
-          <tbody id="productsTbody"></tbody>
-        </table>
-      </div>
-
-      <div class="card">
-        <div class="section-head">
-          <div>
-            <h3>Input Performa Iklan (4 Periode)</h3>
-            <p class="muted small">Pilih produk untuk mengisi atau mengedit data. Gambar tidak disimpan ke browser/cloud.</p>
-          </div>
-          <div class="inline-controls">
-            <select id="selectedProductSelect" aria-label="Pilih produk"></select>
-            <button id="readScreenshotsBtn" class="btn btn-primary hidden" type="button">Baca Screenshot</button>
-          </div>
-        </div>
-        <div id="periodCardsGrid" class="periods-grid"></div>
-        <div id="screenshotWarnings" class="warning-list"></div>
-      </div>
-
-      <div class="card">
-        <h3>Hasil Before vs After (Semua Perubahan Aktif)</h3>
-        <div id="periodWarningsBox" class="warning-list"></div>
-        <div class="table-wrap">
-          <table class="data-table compact" id="resultsTable">
-            <thead>
-              <tr>
-                <th>Produk</th>
-                <th>Tgl Perubahan</th>
-                <th>Status Learning</th>
-                <th>Hari After</th>
-                <th>ROAS Before</th>
-                <th>ROAS Learning</th>
-                <th>ROAS After</th>
-                <th>Stabil?</th>
-                <th>Batas Bawah ROAS</th>
-                <th>Jual/Hari Before</th>
-                <th>Jual/Hari After</th>
-                <th>Target After</th>
-                <th>iROAS</th>
-                <th>Cek ROAS</th>
-                <th>Cek Penjualan</th>
-                <th>Kesimpulan</th>
-              </tr>
-            </thead>
-            <tbody id="resultsTbody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h3>Log Perubahan Lain (Foto, Judul, Harga, Voucher)</h3>
-        <div class="inline-controls log-add">
-          <input id="logDateInput" type="date" />
-          <input id="logTextInput" type="text" placeholder="Catat perubahan non-iklan (mis. ganti foto utama / harga naik 5%)..." />
-          <button id="addLogBtn" class="btn btn-secondary" type="button">Tambah Log</button>
-        </div>
-        <ul id="otherLogsList" class="log-list"></ul>
-      </div>
-    </section>
-
-    <!-- TAB: Store Health Check -->
-    <section id="tab-health" class="tab-panel">
-      <div class="section-head">
-        <div>
-          <h2>Store Health Check</h2>
-          <p class="muted small">Checklist 9 aspek toko/produk, tersimpan otomatis.</p>
-        </div>
-        <select id="healthProductSelect" aria-label="Pilih produk untuk checklist"></select>
-      </div>
-      <div class="card">
-        <div id="healthList" class="health-grid"></div>
-      </div>
-    </section>
-
-    <!-- TAB: Diagnosa -->
-    <section id="tab-diagnosis" class="tab-panel">
-      <div class="section-head">
-        <div>
-          <h2>Diagnosa Otomatis (Berbasis Aturan)</h2>
-          <p class="muted small">Maksimal 3 dugaan teratas per produk (melewati produk berkesimpulan LANJUTKAN).</p>
-        </div>
-        <button id="downloadDiagnosisBtn" class="btn btn-primary" type="button">Unduh Hasil (.txt)</button>
-      </div>
-      <div id="diagnosisMissingData" class="card"></div>
-      <div id="diagnosisContainer" class="diagnosis-stack"></div>
-    </section>
-
-    <!-- TAB: Riwayat -->
-    <section id="tab-history" class="tab-panel">
-      <div class="section-head">
-        <h2>Riwayat Perubahan (Arsip)</h2>
-      </div>
-      <div id="historyCards" class="cards-grid"></div>
-    </section>
-
-    <!-- TAB: Pengaturan & Cadangan -->
-    <section id="tab-settings" class="tab-panel">
-      <div class="card">
-        <h2>Pengaturan Umum Rumus</h2>
-        <div class="settings-grid" id="generalSettingsGrid"></div>
-      </div>
-
-      <div class="card">
-        <h2>Cadangan & Pemulihan Data (JSON)</h2>
-        <p class="muted small">Simpan salinan manual ke perangkat Anda atau pulihkan dari file JSON sebelumnya.</p>
-        <div class="btn-row">
-          <button id="exportJsonBtn" class="btn btn-primary" type="button">Ekspor JSON</button>
-          <label class="btn btn-secondary file-btn">
-            Impor JSON
-            <input id="importJsonInput" type="file" accept="application/json" hidden />
-          </label>
-          <button id="forceSyncBtn" class="btn btn-secondary" type="button">Sinkronkan Cloud Sekarang</button>
-          <button id="logoutPasscodeBtn" class="btn btn-danger-outline" type="button">Keluar / Ganti Passcode</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <script src="app.js"></script>
-</body>
-</html>
+    <p id="authStatus" class="auth-status"></p>
+  </div>
+</section>
