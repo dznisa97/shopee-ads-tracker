@@ -1,0 +1,9 @@
+{
+  "name": "shopee-ads-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tools Tracking & Diagnosa Iklan Shopee siap deploy ke Netlify",
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
