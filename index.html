@@ -1,70 +1,195 @@
-<section id="authView" class="auth-shell">
-  <div class="auth-hero">
-    <span class="brand-badge">SHOPEE ADS TRACKER</span>
-    <h1 class="hero-title">Tracking &amp; Diagnosa Iklan per Toko</h1>
-    <p class="hero-subtitle">
-      Pantau perubahan setting, fase transisi, learning, dan evaluasi performa iklan setiap toko dalam satu ruang kerja terpisah.
-    </p>
-    <div class="feature-grid">
-      <div class="feature-box accent-green">
-        <h4>Data Terisolasi</h4>
-        <p>1 akun untuk 1 toko. Riwayat dan metrik tidak tercampur.</p>
-      </div>
-      <div class="feature-box accent-pink">
-        <h4>4 Periode Iklan</h4>
-        <p>Before, Transisi, Learning, dan After dalam satu layar.</p>
-      </div>
-      <div class="feature-box">
-        <h4>Store Health Check</h4>
-        <p>Cek kesiapan performa toko sebelum naikkan budget.</p>
-      </div>
-      <div class="feature-box">
-        <h4>Cloud Sync</h4>
-        <p>Buka dari browser atau perangkat mana saja dengan akun toko.</p>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracking &amp; Diagnosa Iklan per Toko</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- LAYAR LOGIN & DAFTAR TOKO (SPLIT-SCREEN) -->
+  <section id="authView" class="auth-shell">
+    <div class="auth-hero">
+      <span class="brand-badge">SHOPEE ADS TRACKER</span>
+      <h1 class="hero-title">Tracking &amp; Diagnosa Iklan per Toko</h1>
+      <p class="hero-subtitle">
+        Pantau perubahan setting, fase transisi, learning, dan evaluasi performa iklan setiap toko dalam satu ruang kerja terpisah.
+      </p>
+      <div class="feature-grid">
+        <div class="feature-box accent-green">
+          <h4>1 Toko = 1 Akun</h4>
+          <p>Data produk, riwayat perubahan, dan metrik terpisah dan tidak tercampur.</p>
+        </div>
+        <div class="feature-box accent-pink">
+          <h4>4 Periode Iklan</h4>
+          <p>Before, Transisi, Learning, dan After lengkap dengan 1-klik baca screenshot.</p>
+        </div>
+        <div class="feature-box">
+          <h4>Ubah Sandi Mandiri</h4>
+          <p>Setiap akun toko dapat memperbarui password kapan saja.</p>
+        </div>
+        <div class="feature-box">
+          <h4>Sinkronisasi Cloud</h4>
+          <p>Tersimpan di Netlify Blobs dan cadangan lokal browser.</p>
+        </div>
       </div>
     </div>
-  </div>
 
-  <div class="auth-card">
-    <span class="brand-badge">PORTAL TOKO</span>
-    <h2 style="margin: 12px 0 4px;">Masuk ke Dashboard</h2>
-    <p style="margin: 0; font-size: 13.5px; color: var(--cocoa-soft);">
-      Gunakan username toko atau daftarkan toko baru.
-    </p>
+    <div class="auth-card">
+      <span class="brand-badge">PORTAL AKUN TOKO</span>
+      <h2 class="auth-card-title">Masuk ke Dashboard Toko</h2>
+      <p class="auth-card-desc">Gunakan username &amp; password toko, atau daftarkan toko baru.</p>
 
-    <div class="auth-tabs">
-      <button type="button" id="tabLogin" class="auth-tab active">Login Toko</button>
-      <button type="button" id="tabRegister" class="auth-tab">Daftar Toko</button>
+      <div class="auth-tabs" role="tablist">
+        <button type="button" id="tabLogin" class="auth-tab active">Login Toko</button>
+        <button type="button" id="tabRegister" class="auth-tab">Daftar Toko</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="loginUsername">Username Toko</label>
+          <input id="loginUsername" type="text" placeholder="contoh: tokoku.id" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password Toko</label>
+          <input id="loginPassword" type="password" placeholder="Masukkan password toko..." autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="btn-primary btn-full">Masuk ke Dashboard Toko &rarr;</button>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="field">
+          <label for="regStoreName">Nama Toko</label>
+          <input id="regStoreName" type="text" placeholder="contoh: Bakpia Joeara Official" required />
+        </div>
+        <div class="field">
+          <label for="regUsername">Username Login Toko</label>
+          <input id="regUsername" type="text" placeholder="huruf/angka/titik/strip, min. 3 karakter" required />
+        </div>
+        <div class="field">
+          <label for="regPassword">Password Toko</label>
+          <input id="regPassword" type="password" placeholder="minimal 6 karakter" required />
+        </div>
+        <button type="submit" class="btn-primary btn-full">Daftarkan Toko &amp; Masuk &rarr;</button>
+      </form>
+
+      <p id="authStatus" class="status-text"></p>
     </div>
+  </section>
 
-    <form id="loginForm">
-      <div class="field">
-        <label for="loginUsername">Username Toko</label>
-        <input id="loginUsername" type="text" placeholder="contoh: tokoku.id" required />
+  <!-- DASHBOARD UTAMA SETELAH LOGIN -->
+  <div id="appShell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="logo-mark">AD</div>
+        <div>
+          <h1 class="app-title">Tracking &amp; Diagnosa Iklan</h1>
+          <p class="app-subtitle">Shopee Ads &bull; Before / Transisi / Learning / After</p>
+        </div>
       </div>
-      <div class="field">
-        <label for="loginPassword">Password Toko</label>
-        <input id="loginPassword" type="password" placeholder="Masukkan password..." required />
-      </div>
-      <button type="submit" class="btn-primary">Masuk ke Dashboard Toko →</button>
-    </form>
 
-    <form id="registerForm" class="hidden">
-      <div class="field">
-        <label for="regStoreName">Nama Toko</label>
-        <input id="regStoreName" type="text" placeholder="contoh: Bakpia Joeara Official" required />
+      <div class="topbar-right">
+        <span id="syncBadge" class="pill pill-green">Siap</span>
+        <div class="store-chip">
+          <span class="store-chip-label">TOKO</span>
+          <strong id="activeStoreName">-</strong>
+          <span id="activeStoreUser" class="muted-inline"></span>
+        </div>
+        <button type="button" id="btnLogout" class="btn-danger">Keluar</button>
       </div>
-      <div class="field">
-        <label for="regUsername">Username Login Toko</label>
-        <input id="regUsername" type="text" placeholder="tanpa spasi, min. 3 karakter" required />
-      </div>
-      <div class="field">
-        <label for="regPassword">Buat Password Toko</label>
-        <input id="regPassword" type="password" placeholder="minimal 6 karakter" required />
-      </div>
-      <button type="submit" class="btn-primary">Daftarkan Toko &amp; Masuk →</button>
-    </form>
+    </header>
 
-    <p id="authStatus" class="auth-status"></p>
+    <nav class="main-nav">
+      <button type="button" class="nav-btn active" data-tab="tab-performa">Perubahan &amp; Performa</button>
+      <button type="button" class="nav-btn" data-tab="tab-diagnosa">Diagnosa &amp; Ringkasan</button>
+      <button type="button" class="nav-btn" data-tab="tab-pengaturan">Pengaturan &amp; Sandi</button>
+    </nav>
+
+    <!-- TAB 1: PERUBAHAN & PERFORMA -->
+    <main id="tab-performa" class="tab-panel active">
+      <section class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Daftar Produk &amp; Perubahan Setting</h2>
+            <p class="muted">Catat produk yang mengalami perubahan setting iklan untuk toko ini.</p>
+          </div>
+          <button type="button" id="btnAddProduct" class="btn-primary">+ Tambah Produk</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th>Tgl Perubahan</th>
+                <th>ROAS Lama</th>
+                <th>ROAS Baru</th>
+                <th>Akselerasi</th>
+                <th>Modal Harian Before</th>
+                <th>Modal Harian After</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="productTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header-row periods-head">
+          <div>
+            <h2>Input Performa Iklan (4 Periode)</h2>
+            <p class="muted">Pilih produk, lampirkan screenshot pada periode yang ada, lalu klik satu tombol untuk membaca semuanya.</p>
+          </div>
+          <div class="periods-controls">
+            <select id="selectedProductSelect" class="select-input"></select>
+            <button type="button" id="btnGenerateAll" class="btn-primary">Generate Semua Screenshot</button>
+          </div>
+        </div>
+        <p id="ocrStatus" class="status-text"></p>
+
+        <div id="periodsGrid" class="periods-grid"></div>
+
+        <div class="card-footer-actions">
+          <button type="button" id="btnSaveAll" class="btn-primary">Simpan Data Toko</button>
+          <span id="saveFeedback" class="status-text"></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- TAB 2: DIAGNOSA & RINGKASAN -->
+    <main id="tab-diagnosa" class="tab-panel">
+      <section class="card">
+        <h2>Ringkasan &amp; Diagnosa Performa Produk</h2>
+        <p class="muted">Perbandingan metrik 4 periode berdasarkan data produk yang tersimpan di toko ini.</p>
+        <div id="diagnosisList" class="diag-list"></div>
+      </section>
+    </main>
+
+    <!-- TAB 3: PENGATURAN & SANDI -->
+    <main id="tab-pengaturan" class="tab-panel">
+      <section class="card narrow-card">
+        <h2>Ubah Sandi Toko</h2>
+        <p class="muted">Perbarui password login untuk akun toko yang sedang aktif.</p>
+        <form id="changePasswordForm">
+          <div class="field">
+            <label for="oldPassword">Password Lama</label>
+            <input id="oldPassword" type="password" required />
+          </div>
+          <div class="field">
+            <label for="newPassword">Password Baru (min. 6 karakter)</label>
+            <input id="newPassword" type="password" minlength="6" required />
+          </div>
+          <button type="submit" class="btn-primary">Simpan Password Baru</button>
+        </form>
+        <p id="changePassStatus" class="status-text"></p>
+      </section>
+    </main>
   </div>
-</section>
+
+  <script src="app.js"></script>
+</body>
+</html>
