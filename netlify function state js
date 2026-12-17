@@ -1,0 +1,64 @@
+import { getStore } from "@netlify/blobs";
+
+const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
+
+function jsonResponse(status, body) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json; charset=utf-8" }
+  });
+}
+
+function checkAuth(request) {
+  const expected = process.env.APP_PASSCODE;
+  if (!expected) {
+    return { ok: false, status: 500, message: "APP_PASSCODE belum diatur di environment variable Netlify." };
+  }
+  const authHeader = request.headers.get("authorization") || "";
+  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
+  if (!token || token !== expected) {
+    return { ok: false, status: 401, message: "Passcode tidak valid atau belum login." };
+  }
+  return { ok: true };
+}
+
+export default async (request) => {
+  const auth = checkAuth(request);
+  if (!auth.ok) {
+    return jsonResponse(auth.status, { error: auth.message });
+  }
+
+  try {
+    const store = getStore("shopee-ads-tracker");
+
+    if (request.method === "GET") {
+      const data = await store.get("state", { type: "json" });
+      return jsonResponse(200, { ok: true, state: data || null });
+    }
+
+    if (request.method === "POST") {
+      const rawText = await request.text();
+      if (new Blob([rawText]).size > MAX_PAYLOAD_BYTES) {
+        return jsonResponse(413, { error: "Ukuran data terlalu besar (maksimal 2 MB)." });
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        return jsonResponse(400, { error: "Format JSON tidak valid." });
+      }
+      if (!parsed || typeof parsed !== "object" || !parsed.schemaVersion) {
+        return jsonResponse(400, { error: "Struktur data state tidak lengkap." });
+      }
+      await store.setJSON("state", parsed);
+      return jsonResponse(200, { ok: true, updatedAt: parsed.updatedAt || new Date().toISOString() });
+    }
+
+    return jsonResponse(405, { error: "Metode HTTP tidak didukung." });
+  } catch (err) {
+    return jsonResponse(500, {
+      error: "Terjadi kesalahan pada penyimpanan cloud.",
+      detail: err.message
+    });
+  }
+};
