@@ -1,64 +1,56 @@
-import { getStore } from "@netlify/blobs";
+import { getStore } from '@netlify/blobs';
 
-const MAX_PAYLOAD_BYTES = 2 * 1024 * 1024; // 2 MB
+const STATE_STORE = 'ads-tracker-store-state';
 
-function jsonResponse(status, body) {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "Content-Type": "application/json; charset=utf-8" }
-  });
-}
+export async function handler(event) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Content-Type, X-Store-Username',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  };
 
-function checkAuth(request) {
-  const expected = process.env.APP_PASSCODE;
-  if (!expected) {
-    return { ok: false, status: 500, message: "APP_PASSCODE belum diatur di environment variable Netlify." };
+  if (event.httpMethod === 'OPTIONS') return { statusCode: 204, headers, body: '' };
+
+  const username = String(
+    event.headers['x-store-username'] || event.headers['X-Store-Username'] || ''
+  )
+    .trim()
+    .toLowerCase();
+
+  if (!username) {
+    return {
+      statusCode: 401,
+      headers,
+      body: JSON.stringify({ error: 'Belum login. Username toko tidak ditemukan.' }),
+    };
   }
-  const authHeader = request.headers.get("authorization") || "";
-  const token = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";
-  if (!token || token !== expected) {
-    return { ok: false, status: 401, message: "Passcode tidak valid atau belum login." };
-  }
-  return { ok: true };
-}
 
-export default async (request) => {
-  const auth = checkAuth(request);
-  if (!auth.ok) {
-    return jsonResponse(auth.status, { error: auth.message });
-  }
+  const store = getStore(STATE_STORE);
+  const key = `store-${username}`;
 
   try {
-    const store = getStore("shopee-ads-tracker");
-
-    if (request.method === "GET") {
-      const data = await store.get("state", { type: "json" });
-      return jsonResponse(200, { ok: true, state: data || null });
+    if (event.httpMethod === 'GET') {
+      const data = await store.get(key, { type: 'json' });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, username, data: data || null }) };
     }
 
-    if (request.method === "POST") {
-      const rawText = await request.text();
-      if (new Blob([rawText]).size > MAX_PAYLOAD_BYTES) {
-        return jsonResponse(413, { error: "Ukuran data terlalu besar (maksimal 2 MB)." });
-      }
-      let parsed;
-      try {
-        parsed = JSON.parse(rawText);
-      } catch {
-        return jsonResponse(400, { error: "Format JSON tidak valid." });
-      }
-      if (!parsed || typeof parsed !== "object" || !parsed.schemaVersion) {
-        return jsonResponse(400, { error: "Struktur data state tidak lengkap." });
-      }
-      await store.setJSON("state", parsed);
-      return jsonResponse(200, { ok: true, updatedAt: parsed.updatedAt || new Date().toISOString() });
+    if (event.httpMethod === 'POST') {
+      const payload = JSON.parse(event.body || '{}');
+      await store.setJSON(key, {
+        ...payload,
+        _store: username,
+        _updatedAt: new Date().toISOString(),
+      });
+      return { statusCode: 200, headers, body: JSON.stringify({ ok: true, username }) };
     }
 
-    return jsonResponse(405, { error: "Metode HTTP tidak didukung." });
+    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method not allowed' }) };
   } catch (err) {
-    return jsonResponse(500, {
-      error: "Terjadi kesalahan pada penyimpanan cloud.",
-      detail: err.message
-    });
+    return {
+      statusCode: 500,
+      headers,
+      body: JSON.stringify({ error: 'Gagal mengakses cloud.', detail: err.message }),
+    };
   }
-};
+}
